@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "node scripts/build.mjs",
+  "outputDirectory": "dist",
+  "functions": { "api/consultation.mjs": { "maxDuration": 30, "includeFiles": "content/상담 자료.md" } }
+}
