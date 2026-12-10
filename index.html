@@ -23,6 +23,8 @@
     nav { display:flex; align-items:center; gap:30px; font-size:14px; font-weight:600; }
     nav a { display:inline-flex; align-items:center; min-height:44px; }
     nav a:hover { text-decoration:underline; text-underline-offset:5px; }
+    nav .home-link { min-height:38px; padding:0 12px; border:1px solid var(--ink); border-radius:999px; background:var(--ink); color:var(--cream); }
+    nav .home-link:hover { background:#574c47; text-decoration:none; }
     h1,h2,h3,p { margin-top:0; }
     h1,h2,h3 { font-family:"Gmarket Sans",Pretendard,"Malgun Gothic",sans-serif; font-weight:500; letter-spacing:-.055em; word-break:keep-all; }
     .hero { padding-block:70px 82px; }
@@ -76,7 +78,7 @@
     .footer-inner { display:flex; justify-content:space-between; gap:20px; color:var(--muted); font-size:14px; }
     .footer-inner strong { color:var(--ink); font-family:"Gmarket Sans",Pretendard,sans-serif; font-size:17px; }
     @media(max-width:900px) { .hero { padding-block:52px 65px; } .inquiry-layout { grid-template-columns:1fr; gap:22px; } .form-card { max-width:680px; width:100%; } }
-    @media(max-width:600px) { .wrap { width:min(100% - 40px,1180px); } .header-inner { min-height:72px; } .brand { font-size:18px; } .brand small { font-size:10px; } nav { gap:15px; font-size:13px; } nav a:first-child { display:none; } .hero { padding-block:39px 58px; } h1 { font-size:38px; } .hero-copy { font-size:16px; } .product-panel { padding:18px; } .product-list { grid-template-columns:1fr; } .product { min-height:80px; padding:17px; gap:12px; } .product h3 { font-size:18px; } .price { font-size:20px; } .section { padding-block:63px; } .section-head { display:block; } .section-note { margin-top:14px; } .form-card { padding:24px 20px; } .info { grid-template-columns:1fr; } .footer-inner { flex-direction:column; gap:6px; } }
+    @media(max-width:600px) { .wrap { width:min(100% - 40px,1180px); } .header-inner { min-height:72px; flex-wrap:wrap; gap:4px; padding-block:8px; } .brand { font-size:18px; } .brand small { font-size:10px; } nav { width:100%; justify-content:space-between; gap:7px; font-size:12px; } nav a { white-space:nowrap; } nav .home-link { padding-inline:10px; } .hero { padding-block:39px 58px; } h1 { font-size:38px; } .hero-copy { font-size:16px; } .product-panel { padding:18px; } .product-list { grid-template-columns:1fr; } .product { min-height:80px; padding:17px; gap:12px; } .product h3 { font-size:18px; } .price { font-size:20px; } .section { padding-block:63px; } .section-head { display:block; } .section-note { margin-top:14px; } .form-card { padding:24px 20px; } .info { grid-template-columns:1fr; } .footer-inner { flex-direction:column; gap:6px; } }
     @media(prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
   </style>
 </head>
@@ -84,7 +86,7 @@
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="brand" href="#top" aria-label="BiDiBi BIO 첫 화면">BiDiBi <small>BIO</small></a>
-      <nav aria-label="주요 메뉴"><a href="#products">상품·가격</a><a href="#inquiry">문의 내용 작성</a><a href="#information">이용 안내</a></nav>
+      <nav aria-label="주요 메뉴"><a class="home-link" href="index.html" aria-current="page">첫 화면</a><a href="#products">상품·가격</a><a href="#inquiry">문의 내용 작성</a><a href="#information">이용 안내</a></nav>
     </div>
   </header>
   <main id="top">
