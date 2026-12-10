@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { POST } from "../api/consultation.mjs";
-import { answerConsultation, UNKNOWN_BY_LANGUAGE } from "../lib/consultation-service.mjs";
+import { answerConsultation, FALLBACK_MODEL, MODEL, UNKNOWN_BY_LANGUAGE } from "../lib/consultation-service.mjs";
 
 const request = (question) => new Request("https://bidibi-bio.vercel.app/api/consultation", {
   method: "POST", headers: { "Content-Type": "application/json", Origin: "https://bidibi-bio.vercel.app" },
@@ -56,4 +56,19 @@ test("keeps a valid translated answer and localizes an unsupported answer", asyn
     fetcher: fetcher({ answer: "", evidence: "", language: "ru" }),
   });
   assert.equal(unknown, UNKNOWN_BY_LANGUAGE.ru);
+});
+
+test("tries the other free model when Gemini reports temporary unavailability", async () => {
+  const knowledge = "아직 판매 중인 제품이 없어 주문을 받지 않습니다.";
+  const models = [];
+  const answer = await answerConsultation({
+    question: "Can I order now?", knowledge, apiKey: "test-key",
+    fetcher: async (_url, options) => {
+      models.push(JSON.parse(options.body).model);
+      if (models.length === 1) return { ok: false, status: 503 };
+      return { ok: true, json: async () => ({ steps: [{ type: "model_output", content: [{ type: "text", text: JSON.stringify({ answer: "We are not taking orders yet.", evidence: knowledge, language: "en" }) }] }] }) };
+    },
+  });
+  assert.deepEqual(models, [MODEL, FALLBACK_MODEL]);
+  assert.equal(answer, "We are not taking orders yet.");
 });
