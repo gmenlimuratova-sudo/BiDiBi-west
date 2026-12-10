@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { answerConsultation, UNKNOWN } from "../lib/consultation-service.mjs";
+import { answerConsultation, unavailableForQuestion } from "../lib/consultation-service.mjs";
 
 export async function POST(request) {
   const origin = request.headers.get("origin");
@@ -15,7 +15,7 @@ export async function POST(request) {
 
   const apiKey = process.env.GEMINI_API_KEY || process.env.Ge_Key;
   if (!apiKey) {
-    return Response.json({ answer: UNKNOWN, code: "KEY_NOT_CONFIGURED" }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    return Response.json({ answer: unavailableForQuestion(question), code: "KEY_NOT_CONFIGURED" }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 
   try {
@@ -28,6 +28,6 @@ export async function POST(request) {
       : error instanceof Error && error.name === "TimeoutError"
         ? "GEMINI_TIMEOUT"
         : "CONSULTATION_UNAVAILABLE";
-    return Response.json({ answer: UNKNOWN, code }, { status: 503, headers: { "Cache-Control": "no-store" } });
+    return Response.json({ answer: unavailableForQuestion(question), code }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 }

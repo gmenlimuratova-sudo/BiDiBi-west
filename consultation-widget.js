@@ -31,6 +31,15 @@
     messages.append(bubble);
     messages.scrollTop = messages.scrollHeight;
   }
+  function connectionMessage(question) {
+    const text = question.toLowerCase();
+    const contact = "010-0055-6677";
+    if (/russian|русск|russe|ruso|러시아어|[а-яё]/.test(text)) return `ИИ-консультант временно недоступен. Пожалуйста, свяжитесь с нами по номеру ${contact}.`;
+    if (/spanish|espa[nñ]ol|espagnol|스페인어|[¿¡ñ]|\b(?:hola|cu[aá]l|precio|clientes)\b/.test(text)) return `El asesor de IA no está disponible temporalmente. Contáctenos al ${contact}.`;
+    if (/french|fran[cç]ais|franc[eé]s|프랑스어|[àâçèéêëîïôùûüœ]|\b(?:bonjour|combien|quel|quelle|votre|vos|prix)\b/.test(text)) return `Le conseiller IA est temporairement indisponible. Veuillez nous contacter au ${contact}.`;
+    if (/english|английск|anglais|ingl[eé]s|영어|[a-z]/.test(text) && !/[가-힣]/.test(text)) return `The AI consultant is temporarily unavailable. Please contact ${contact}.`;
+    return `AI 상담을 일시적으로 이용할 수 없습니다. ${contact}로 문의해 주세요.`;
+  }
   toggle.addEventListener("click", () => setOpen(panel.hidden));
   close.addEventListener("click", () => setOpen(false));
   form.addEventListener("submit", async (event) => {
@@ -43,9 +52,9 @@
     try {
       const response = await fetch("/api/consultation", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question }) });
       const data = await response.json();
-      addMessage("assistant", data.answer || "답변을 받지 못했습니다. 010-0055-6677로 문의해 주세요.");
+      addMessage("assistant", data.answer || connectionMessage(question));
     } catch {
-      addMessage("assistant", "상담 연결에 문제가 있습니다. 010-0055-6677로 문의해 주세요.");
+      addMessage("assistant", connectionMessage(question));
     } finally {
       input.disabled = send.disabled = false;
       input.focus();

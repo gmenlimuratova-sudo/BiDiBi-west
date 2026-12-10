@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { POST } from "../api/consultation.mjs";
-import { answerConsultation, FALLBACK_MODEL, MODEL, UNKNOWN_BY_LANGUAGE } from "../lib/consultation-service.mjs";
+import { answerConsultation, FALLBACK_MODEL, languageForQuestion, MODEL, UNAVAILABLE_BY_LANGUAGE, UNKNOWN_BY_LANGUAGE } from "../lib/consultation-service.mjs";
 
 const request = (question) => new Request("https://bidibi-bio.vercel.app/api/consultation", {
   method: "POST", headers: { "Content-Type": "application/json", Origin: "https://bidibi-bio.vercel.app" },
@@ -56,6 +56,34 @@ test("keeps a valid translated answer and localizes an unsupported answer", asyn
     fetcher: fetcher({ answer: "", evidence: "", language: "ru" }),
   });
   assert.equal(unknown, UNKNOWN_BY_LANGUAGE.ru);
+  const englishUnknown = await answerConsultation({
+    question: "who are your customers?", knowledge, apiKey: "test-key",
+    fetcher: fetcher({ answer: "", evidence: "", language: "ko" }),
+  });
+  assert.equal(englishUnknown, UNKNOWN_BY_LANGUAGE.en);
+});
+
+test("chooses the requested language when Gemini cannot answer", () => {
+  assert.equal(languageForQuestion("who are your customers?"), "en");
+  assert.equal(languageForQuestion("say it in english"), "en");
+  assert.equal(languageForQuestion("Какие у вас клиенты?"), "ru");
+  assert.equal(languageForQuestion("Qui sont vos clients ?"), "fr");
+  assert.equal(languageForQuestion("¿Quiénes son sus clientes?"), "es");
+});
+
+test("returns an English outage message for the reported 503 case", async () => {
+  const originalKey = process.env.Ge_Key;
+  const originalFetch = globalThis.fetch;
+  process.env.Ge_Key = "test-key";
+  globalThis.fetch = async () => ({ ok: false, status: 503, json: async () => ({ error: { status: "UNAVAILABLE" } }) });
+  try {
+    const response = await POST(request("who are your customers?"));
+    assert.equal(response.status, 503);
+    assert.deepEqual(await response.json(), { answer: UNAVAILABLE_BY_LANGUAGE.en, code: "GEMINI_HTTP_503" });
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalKey === undefined) delete process.env.Ge_Key; else process.env.Ge_Key = originalKey;
+  }
 });
 
 test("tries the other free model when Gemini reports temporary unavailability", async () => {
