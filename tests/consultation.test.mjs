@@ -100,3 +100,18 @@ test("tries the other free model when Gemini reports temporary unavailability", 
   assert.deepEqual(models, [MODEL, FALLBACK_MODEL]);
   assert.equal(answer, "We are not taking orders yet.");
 });
+
+test("retries the primary model once after two temporary failures", async () => {
+  const knowledge = "아직 판매 중인 제품이 없어 주문을 받지 않습니다.";
+  const models = [];
+  const answer = await answerConsultation({
+    question: "Can I order now?", knowledge, apiKey: "test-key",
+    fetcher: async (_url, options) => {
+      models.push(JSON.parse(options.body).model);
+      if (models.length < 3) return { ok: false, status: 503, json: async () => ({ error: { status: "UNAVAILABLE" } }) };
+      return { ok: true, json: async () => ({ steps: [{ type: "model_output", content: [{ type: "text", text: JSON.stringify({ answer: "We are not taking orders yet.", evidence: knowledge, language: "en" }) }] }] }) };
+    },
+  });
+  assert.deepEqual(models, [MODEL, FALLBACK_MODEL, MODEL]);
+  assert.equal(answer, "We are not taking orders yet.");
+});
